@@ -1,7 +1,10 @@
 """Shortest Path Blitz: fast single-source shortest-path solver.
 
-Reads the single case file in /input (<id>.in) and writes one answer per
-query to /output/<id>.out. Pure Python 3.13 standard library, no network,
+Reads the single case file in the input mount (<id>.in) and writes one
+answer per query to the output mount (<id>.out). The mounts are resolved
+from MAKEFUN_INPUT_DIR / MAKEFUN_OUTPUT_DIR when the driver sets them,
+falling back to /input and /output (the paths the sandboxed grader
+mounts). Pure Python 3.13 standard library, no network,
 no wall clock, no randomness: a replay produces byte-identical output.
 
 Method: Dijkstra with a binary heap, run once per distinct query source,
@@ -20,10 +23,12 @@ MASK = (1 << SHIFT) - 1
 
 
 def main():
-    names = sorted(os.listdir("/input"))
+    input_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    names = sorted(os.listdir(input_dir))
     name = names[0]
     case_id = name[:-3] if name.endswith(".in") else name
-    with open("/input/" + name, "rb") as f:
+    with open(input_dir + "/" + name, "rb") as f:
         data = f.read()
     nums = list(map(int, data.split()))
     n = nums[0]
@@ -37,8 +42,8 @@ def main():
         for _ in range(q):
             lines.append("0" if nums[idx] == nums[idx + 1] else "-1")
             idx += 2
-        os.makedirs("/output", exist_ok=True)
-        with open("/output/" + case_id + ".out", "w") as f:
+        os.makedirs(output_dir, exist_ok=True)
+        with open(output_dir + "/" + case_id + ".out", "w") as f:
             f.write("\n".join(lines) + "\n")
         return
 
@@ -104,8 +109,8 @@ def main():
         touched.clear()
 
     out = "\n".join(map(str, ans)) + "\n"
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/" + case_id + ".out", "w") as f:
+    os.makedirs(output_dir, exist_ok=True)
+    with open(output_dir + "/" + case_id + ".out", "w") as f:
         f.write(out)
 
 
